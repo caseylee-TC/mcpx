@@ -184,6 +184,7 @@ func (r *Report) WriteText(w io.Writer, o TextOptions) {
 		byServer[f.Server] = append(byServer[f.Server], f)
 	}
 	hidden := 0
+	shown := map[string]bool{} // rules printed above, for "Rule pages"
 	fmt.Fprintln(w, p.bold("Servers"))
 	for _, s := range r.Servers {
 		fs := byServer[s.Name]
@@ -213,6 +214,7 @@ func (r *Report) WriteText(w io.Writer, o TextOptions) {
 				hidden++
 				continue
 			}
+			shown[f.RuleID] = true
 			if f.Severity == SevInfo && !o.Verbose {
 				key := f.Rule + "\x00" + f.Message
 				if grouped[key] == nil {
@@ -244,13 +246,8 @@ func (r *Report) WriteText(w io.Writer, o TextOptions) {
 			fmt.Fprintf(w, "              %s\n", SafeText(g.first.Message))
 		}
 	}
+
 	// One link per rule that has a finding on show, in rule ID order.
-	shown := map[string]bool{}
-	for _, f := range r.Findings {
-		if f.Severity >= o.MinSeverity {
-			shown[f.RuleID] = true
-		}
-	}
 	if len(shown) > 0 {
 		fmt.Fprintf(w, "\n%s\n", p.bold("Rule pages"))
 		for _, ru := range Rules {
