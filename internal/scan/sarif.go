@@ -12,15 +12,15 @@ import (
 
 const (
 	repoURL     = "https://github.com/rohitgollarahalli/mcpx"
-	rulesDocURL = repoURL + "/blob/main/docs/scan-rules.md"
+	rulesDocURL = "https://rohitgollarahalli.github.io/mcpx/rules/"
 	sarifSchema = "https://json.schemastore.org/sarif-2.1.0.json"
 	srcRootID   = "%SRCROOT%"
 )
 
-// RuleHelpURI is the documentation anchor for a rule, used as the SARIF
-// helpUri. docs/scan-rules.md has one "## <id> <name>" heading per rule.
+// RuleHelpURI is the rule's page on the docs site, used as the SARIF
+// helpUri. docs/rules has one page per rule, named after its ID.
 func RuleHelpURI(r Rule) string {
-	return rulesDocURL + "#" + strings.ToLower(r.ID) + "-" + r.Name
+	return rulesDocURL + r.ID + "/"
 }
 
 // WriteSARIF renders the report as SARIF 2.1.0 so findings show up in

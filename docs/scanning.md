@@ -72,6 +72,14 @@ Servers
      INFO     high-risk-capability  2 tools: run_shell_command, send_email
               Tool name suggests it can run commands, delete data, or move money; restrict it with an mcpx policy
 
+Rule pages
+  hidden-unicode         https://rohitgollarahalli.github.io/mcpx/rules/MCPX001/
+  prompt-injection       https://rohitgollarahalli.github.io/mcpx/rules/MCPX002/
+  exfiltration           https://rohitgollarahalli.github.io/mcpx/rules/MCPX004/
+  tool-shadowing         https://rohitgollarahalli.github.io/mcpx/rules/MCPX005/
+  name-collision         https://rohitgollarahalli.github.io/mcpx/rules/MCPX009/
+  high-risk-capability   https://rohitgollarahalli.github.io/mcpx/rules/MCPX012/
+
 Summary  2 servers, 7 tools inspected — 1 critical, 4 high, 2 medium, 2 info
 ```
 

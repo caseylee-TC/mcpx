@@ -244,7 +244,21 @@ func (r *Report) WriteText(w io.Writer, o TextOptions) {
 			fmt.Fprintf(w, "              %s\n", SafeText(g.first.Message))
 		}
 	}
-
+	// One link per rule that has a finding on show, in rule ID order.
+	shown := map[string]bool{}
+	for _, f := range r.Findings {
+		if f.Severity >= o.MinSeverity {
+			shown[f.RuleID] = true
+		}
+	}
+	if len(shown) > 0 {
+		fmt.Fprintf(w, "\n%s\n", p.bold("Rule pages"))
+		for _, ru := range Rules {
+			if shown[ru.ID] {
+				fmt.Fprintf(w, "  %-22s %s\n", ru.Name, RuleHelpURI(ru))
+			}
+		}
+	}
 	c := r.Counts()
 	failed, skipped, okTools := 0, 0, 0
 	for _, s := range r.Servers {
