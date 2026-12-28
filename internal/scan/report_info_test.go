@@ -216,3 +216,32 @@ func TestRulePagesListEachShownRuleOnce(t *testing.T) {
 		t.Error("hidden findings should not be linked")
 	}
 }
+
+func TestRulePagesListOnlyShownRulesInIDOrder(t *testing.T) {
+	r := &Report{
+		Configs: []ConfigFile{{Path: "c.json", Client: "test", Servers: 1}},
+		Servers: []ServerResult{{Server: Server{Name: "s"}}},
+		// Listed out of ID order on purpose.
+		Findings: []Finding{
+			{RuleID: "MCPX012", Severity: SevInfo, Server: "s"},
+			{RuleID: "MCPX002", Severity: SevHigh, Server: "s"},
+			{RuleID: "MCPX001", Severity: SevCritical, Server: "s"},
+		},
+	}
+	base := "https://rohitgollarahalli.github.io/mcpx/rules/"
+	unicode := "  hidden-unicode         " + base + "MCPX001/\n"
+	injection := "  prompt-injection       " + base + "MCPX002/\n"
+	risky := "  high-risk-capability   " + base + "MCPX012/\n"
+
+	// The blank line and "Summary" show that nothing else follows in the list.
+	want := "Rule pages\n" + unicode + injection + risky + "\nSummary"
+	if out := text(r, TextOptions{}); !strings.Contains(out, want) {
+		t.Errorf("want this block:\n%s\ngot:\n%s", want, out)
+	}
+
+	// MCPX012 is only info, so --min-severity high leaves it out.
+	want = "Rule pages\n" + unicode + injection + "\nSummary"
+	if out := text(r, TextOptions{MinSeverity: SevHigh}); !strings.Contains(out, want) {
+		t.Errorf("want this block:\n%s\ngot:\n%s", want, out)
+	}
+}
